@@ -17,6 +17,6 @@
     line-height: 1.6;
     color: #111827;
     background: #ffffff;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 </style>

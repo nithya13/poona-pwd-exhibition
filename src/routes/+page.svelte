@@ -1,36 +1,37 @@
 <script lang="ts">
   import { onMount } from 'svelte';
 
+  const hero2Src = '/hero2.jpg'; // Match your exact filename in static/, e.g. /hero2.png
+
   const storySteps = [
     {
-      title: 'Chapter I: The Wide View',
-      copy: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam.'
+      title: 'Records',
+      copy: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero.',
+      originX: '50%',
+      originY: '50%',
+      scale: 1
     },
     {
-      title: 'Chapter II: Closing In',
-      copy: 'Sed nisi. Nulla quis sem at nibh elementum imperdiet. Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue.'
+      title: 'Space',
+      copy: 'Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.',
+      originX: '20%',
+      originY: '20%',
+      scale: 1.65
     },
     {
-      title: 'Chapter III: Deep Detail',
-      copy: 'Semper porta. Mauris massa. Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent.'
+      title: 'Agency',
+      copy: 'Duis sagittis ipsum. Praesent mauris. Fusce nec tellus sed augue semper porta.',
+      originX: '65%',
+      originY: '80%',
+      scale: 1.85
     }
   ];
 
-  let storySection: HTMLElement;
   let activeStep = $state(0);
-  let zoomScale = $state(1);
+
+  const currentFocus = $derived(storySteps[activeStep] ?? storySteps[0]);
 
   onMount(() => {
-    const updateScrollZoom = () => {
-      if (!storySection) return;
-      const rect = storySection.getBoundingClientRect();
-      const scrollable = Math.max(storySection.offsetHeight - window.innerHeight, 1);
-      const progress = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-
-      // Smoothly zoom from 1.0x up to 1.45x as the user scrolls through the section
-      zoomScale = 1 + progress * 0.45;
-    };
-
     const stepElements = Array.from(document.querySelectorAll<HTMLElement>('[data-story-step]'));
     const observer = new IntersectionObserver(
       (entries) => {
@@ -53,45 +54,38 @@
       observer.observe(el);
     }
 
-    updateScrollZoom();
-    window.addEventListener('scroll', updateScrollZoom, { passive: true });
-    window.addEventListener('resize', updateScrollZoom, { passive: true });
-
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', updateScrollZoom);
-      window.removeEventListener('resize', updateScrollZoom);
     };
   });
 </script>
 
 <header class="site-header">
   <div class="header-inner">
-    <a href="#top" class="brand">Site Title</a>
+    <a href="#top" class="brand">Exhibition</a>
     <nav class="nav" aria-label="Primary">
-      <a href="#top">Top</a>
-      <a href="#story">Story</a>
-      <a href="#footer">Footer</a>
+      <a href="https://paha.site/">PAHA</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <!-- Section 1: Top image section under transparent header -->
+  <!-- Section 1: Top image under transparent header -->
   <section id="top" class="top-section" aria-label="Top visual">
-    <img src="/hero.jpg" alt="Uploaded top section image" class="top-image" />
-    <div class="top-overlay">
-      <p>Scroll down to explore</p>
-    </div>
+    <img src="/hero.jpg" alt="Top section image" class="top-image" />
   </section>
 
-  <!-- Section 2: Zoom + scrollytelling -->
-  <section id="story" bind:this={storySection} class="story-section" aria-label="Zoom scrollytelling">
+  <!-- Section 2: Unclipped tall image stays sticky across all story steps until footer -->
+  <section id="story" class="story-section" aria-label="Zoom scrollytelling">
     <div class="sticky-stage">
-      <div class="zoom-canvas" style={`transform: scale(${zoomScale.toFixed(3)});`}>
-        <img src="/hero.jpg" alt="Zooming scene detail" class="zoom-image" />
+      <div class="stage-viewport">
+        <div
+          class="zoom-wrapper"
+          style={`transform: scale(${currentFocus.scale}); transform-origin: ${currentFocus.originX} ${currentFocus.originY};`}
+        >
+          <img src={hero2Src} alt="Tall story artwork" class="unclipped-image" />
+        </div>
       </div>
-      <div class="stage-scrim"></div>
     </div>
 
     <div class="story-steps">
@@ -128,33 +122,35 @@
   }
 
   .header-inner {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 1rem 1.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  margin-top: 1rem; /* Adjust up or down (e.g., 0.75rem or 1rem) */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+  .brand,
+  .nav a {
+    color: inherit;
+    text-decoration: none;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   }
 
   .brand {
-    color: inherit;
-    text-decoration: none;
+    font-family: 'Stardos Stencil', serif;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
     font-weight: 700;
+    line-height: 1.05;
     letter-spacing: 0.02em;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
   }
 
   .nav {
     display: flex;
     gap: 1.5rem;
-  }
-
-  .nav a {
-    color: inherit;
-    text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
   }
 
   .top-section {
@@ -173,81 +169,78 @@
     display: block;
   }
 
-  .top-overlay {
-    position: absolute;
-    inset: auto 0 2rem 0;
-    display: flex;
-    justify-content: center;
-    color: #ffffff;
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-  }
-
   .story-section {
     position: relative;
     background: #0f172a;
     color: #f8fafc;
-    padding-bottom: 4rem;
   }
 
   .sticky-stage {
     position: sticky;
     top: 0;
+    z-index: 1;
     height: 100vh;
     width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4.5rem 1.5rem 1.5rem;
     overflow: hidden;
   }
 
-  .zoom-canvas {
+  .stage-viewport {
     width: 100%;
     height: 100%;
-    transform-origin: center center;
-    will-change: transform;
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
   }
 
-  .zoom-image {
+  .zoom-wrapper {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform-origin 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, transform-origin;
+  }
+
+  .unclipped-image {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
     display: block;
-  }
-
-  .stage-scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to bottom,
-      rgba(15, 23, 42, 0.25),
-      rgba(15, 23, 42, 0.55)
-    );
-    pointer-events: none;
   }
 
   .story-steps {
     position: relative;
-    z-index: 10;
-    max-width: 640px;
-    margin: -75vh auto 0;
-    padding: 0 1.5rem 2rem;
+    z-index: 2;
+    max-width: 560px;
+    margin: -85vh auto 0;
+    padding: 25vh 1.5rem 35vh;
     display: flex;
     flex-direction: column;
-    gap: 45vh;
+    gap: 55vh;
   }
 
   .story-card {
-    background: rgba(15, 23, 42, 0.84);
+    background: rgba(15, 23, 42, 0.88);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 12px;
     padding: 1.5rem;
-    opacity: 0.65;
+    opacity: 0.72;
     transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
   }
 
   .story-card.is-active {
     opacity: 1;
-    border-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(255, 255, 255, 0.5);
     transform: translateY(-4px);
   }
 
@@ -261,7 +254,7 @@
   }
 
   .story-card h2 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     margin-bottom: 0.5rem;
   }
 
