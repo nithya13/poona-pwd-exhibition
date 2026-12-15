@@ -106,7 +106,7 @@
 
 <footer id="footer" class="site-footer">
   <div class="footer-inner">
-    <p>Static footer — © 2026 Your Project Name</p>
+    <p> © 2026 PAHA</p>
   </div>
 </footer>
 
